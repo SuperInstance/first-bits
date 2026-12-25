@@ -27,6 +27,7 @@ first-bits = { git = "https://github.com/SuperInstance/first-bits" }
 - **Exact.** The same vectors, in the same order, with the same values to the last bit, as comparing with each one in full.
 - **Nothing to tune and nothing to train.** One pass over the data, about seven millionths of a second per vector of 300 numbers.
 - **Small.** It borrows your vectors and adds about a quarter of their size. No dependencies.
+- **Up to 65,536 dimensions.** Infinities and not-a-numbers are refused, with an error.
 - **Two questions:** `nearest`, and `largest_product` (the cosine, for vectors of length 1).
 
 ## Measured
@@ -65,6 +66,7 @@ You can work it out: halve the gap between the vectors you want and the others, 
 
 ## When to use something else
 
+- **Vectors that are mostly zeros,** such as word counts. A plain list of who has which word is far faster: in a newcomer's test on 20,000 short texts, up to 20 times.
 - **Many millions of vectors.** This still passes every one. An index that skips most of them (HNSW, IVF) is far faster and now and then misses one.
 - **Data that changes all the time.** The index is made in one go.
 - **Several cores.** One question uses one. Asking different questions from several threads is fine.
@@ -80,6 +82,7 @@ What we have not seen elsewhere is the short rule for how many bits are needed, 
 - Every answer is compared with the full search: 1 to 129 dimensions, huge and tiny numbers, numbers far from zero, all equal, mostly zero, the largest that fit.
 - The bounds are tested by themselves, with few dimensions, where the truth comes close to them.
 - We planted eight mistakes, such as forgetting one rounding or a bound that is 5% too narrow. The tests caught all eight. (An earlier version of the tests missed two of the first six. That is why the bounds now have a test of their own.)
+- A newcomer built a small tool with it and tried to break it. The answers held. One absurdly large number in the data made every search 13 to 20 times slower. That is repaired, and tested.
 
 There is `unsafe` code in one place: the loops for processors with AVX2. On other machines a plain loop gives the same whole numbers.
 

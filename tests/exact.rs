@@ -167,3 +167,20 @@ fn what_is_refused() {
         assert_eq!(index.nearest(&[0.0], 1), Err(Error::Shape));
     }
 }
+
+/// One absurd number must not slow down the search for all the others. A tester
+/// found that it did: it had dragged the middle away.
+#[test]
+fn one_outlier_does_little_harm() {
+    let mut dice = Dice(4);
+    let dims = 32;
+    let mut data: Vec<f32> = (0..dims * 4000).map(|_| dice.bell()).collect();
+    data[dims * 1234 + 5] = 1e30;
+    let query: Vec<f32> = (0..dims).map(|_| dice.bell()).collect();
+    check(&data, dims, &[query.clone()]);
+    let (_, work) = Index::new(&data, dims)
+        .unwrap()
+        .nearest_counted(&query, 10)
+        .unwrap();
+    assert!(work.in_full < 200, "{work:?}");
+}

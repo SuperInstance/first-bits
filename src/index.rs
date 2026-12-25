@@ -46,8 +46,8 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
-            Error::Shape => "the length does not fit the number of dimensions",
-            Error::NotFinite => "there is an infinity or a not-a-number in the vector",
+            Error::Shape => "1 to 65,536 dimensions, and all lengths must be a multiple of them",
+            Error::NotFinite => "the data or the query holds an infinity or a not-a-number",
         })
     }
 }
@@ -67,6 +67,27 @@ const ROOM: f64 = 1e-6;
 enum Goal {
     Near,
     Large,
+}
+
+/// A point in the midst of the vectors: for each dimension the middle value of up
+/// to 255 of them, spread over the data. Any point would give right answers. One
+/// in the midst gives them fastest. Not the average, because a single huge number
+/// would drag that far away from everything else.
+fn middle(data: &[f32], dims: usize) -> Vec<f32> {
+    let count = data.len() / dims;
+    let taken = count.min(255);
+    if taken == 0 {
+        return vec![0.0; dims];
+    }
+    let mut column = vec![0f32; taken];
+    (0..dims)
+        .map(|d| {
+            for (i, c) in column.iter_mut().enumerate() {
+                *c = data[i * count / taken * dims + d];
+            }
+            *column.select_nth_unstable_by(taken / 2, f32::total_cmp).1
+        })
+        .collect()
 }
 
 /// The query in whole steps, and what that leaves out.
@@ -209,14 +230,7 @@ impl<'a> Index<'a> {
         if !data.iter().all(|x| x.is_finite()) {
             return Err(Error::NotFinite);
         }
-        let mut sums = vec![0f64; dims];
-        for vector in data.chunks_exact(dims) {
-            for (s, &x) in sums.iter_mut().zip(vector) {
-                *s += f64::from(x);
-            }
-        }
-        let count = (data.len() / dims).max(1) as f64;
-        let middle: Vec<f32> = sums.iter().map(|s| (s / count) as f32).collect();
+        let middle = middle(data, dims);
         let (rough, fine) = kernel::best();
         Ok(Index {
             data,
