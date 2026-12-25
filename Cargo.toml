@@ -1,0 +1,13 @@
+[package]
+name = "first-bits"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT"
+description = "The exact nearest vectors, by reading the first four bits of every number and the rest of almost none"
+repository = "https://github.com/SuperInstance/first-bits"
+keywords = ["nearest-neighbor", "vector-search", "exact", "embedding", "simd"]
+categories = ["algorithms", "science"]
+exclude = [".github"]
+
+[dependencies]
