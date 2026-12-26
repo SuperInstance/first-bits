@@ -88,7 +88,7 @@ There is `unsafe` code in one place: the loops for processors with AVX2. On othe
 
 ## Family
 
-[tack-and-tell](https://github.com/SuperInstance/tack-and-tell) (how far, from direction alone), [fair-shake](https://github.com/SuperInstance/fair-shake) (a coin before each push), [qthe](https://github.com/SuperInstance/qthe) (votes that know when they are settled). They share one thought: keep what you do not know next to what you know, and stop when it no longer matters.
+[by-bearing](https://github.com/SuperInstance/by-bearing) (how far, from direction alone), [which-way](https://github.com/SuperInstance/which-way) (a coin before each push), [qthe](https://github.com/SuperInstance/qthe) (votes that know when they are settled). They share one thought: keep what you do not know next to what you know, and stop when it no longer matters.
 
 ## License
 

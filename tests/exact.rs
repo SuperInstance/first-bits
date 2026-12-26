@@ -177,7 +177,7 @@ fn one_outlier_does_little_harm() {
     let mut data: Vec<f32> = (0..dims * 4000).map(|_| dice.bell()).collect();
     data[dims * 1234 + 5] = 1e30;
     let query: Vec<f32> = (0..dims).map(|_| dice.bell()).collect();
-    check(&data, dims, &[query.clone()]);
+    check(&data, dims, std::slice::from_ref(&query));
     let (_, work) = Index::new(&data, dims)
         .unwrap()
         .nearest_counted(&query, 10)
